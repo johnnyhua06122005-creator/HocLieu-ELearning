@@ -5,224 +5,385 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Phòng thí nghiệm Vector – Bitmap | Tin học 10 – Bài 33</title>
 <style>
-:root{--blue:#0f4c81;--blue2:#1e6fb3;--gold:#f5a623;--ok:#1f8a4c;--bad:#c0392b;--ink:#1d2b3a;--muted:#5b6b7c;--bg:#f4f7fb;--line:#d5dfea}
+:root{
+  --brand:#0f4c81;--brand-2:#1e6fb3;--brand-soft:#eaf2fb;
+  --accent:#f5a623;--accent-soft:#fff6e3;
+  --ok:#1f8a4c;--ok-soft:#e8f6ee;--bad:#c0392b;--bad-soft:#fdeeec;
+  --ink:#17222e;--muted:#5d6b79;--line:#e2e8f0;--bg:#f4f6f9;--card:#fff;
+  --r:14px;--shadow:0 1px 2px #0f4c810d,0 4px 16px #0f4c810a
+}
 *{box-sizing:border-box}
-body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
-header{background:var(--blue);color:#fff;padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-header h1{font-size:18px;margin:0;font-weight:700}
-header .sub{font-size:13px;opacity:.85}
-.progress{display:flex;gap:6px;margin-left:auto}
-.progress span{width:34px;height:8px;border-radius:4px;background:#ffffff40}
-.progress span.done{background:var(--gold)}
-.progress span.cur{background:#fff}
-main{max-width:980px;margin:0 auto;padding:18px 16px 0}
-.step{display:none;background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 26px;box-shadow:0 2px 10px #0f4c8110}
-.step.active{display:block}
-h2{color:var(--blue);margin:0 0 6px;font-size:22px}
-.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.3px;padding:2px 10px;border-radius:20px;background:#e6eef8;color:var(--blue);margin-bottom:8px}
-.goal{background:#fff7e6;border-left:5px solid var(--gold);padding:10px 14px;border-radius:6px;margin:12px 0}
-.terms{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
-.term{border:1px solid var(--line);border-radius:10px;padding:10px 14px}
-.term b{color:var(--blue)}
-.choices{display:grid;gap:8px;margin:10px 0}
-.choice{text-align:left;border:2px solid var(--line);background:#fff;border-radius:10px;padding:10px 14px;font-size:15px;cursor:pointer;color:var(--ink)}
-.choice:hover,.choice:focus{border-color:var(--blue2);outline:none}
-.choice.sel{border-color:var(--blue);background:#eef4fb}
-.choice.right{border-color:var(--ok);background:#e9f7ef}
-.choice.wrong{border-color:var(--bad);background:#fdecea}
-.fb{display:none;margin-top:10px;padding:10px 14px;border-radius:8px;font-size:15px}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;font-size:16px;color:var(--ink);background:var(--bg);line-height:1.55;padding-bottom:96px}
+button,select,textarea,input{font:inherit}
+b,strong{font-weight:650}
+
+/* ---------- Top bar ---------- */
+.topbar{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
+.topbar .in{max-width:1040px;margin:0 auto;padding:10px 16px 0}
+.brand{display:flex;align-items:center;gap:10px}
+.brand .mark{width:30px;height:30px;border-radius:8px;background:var(--brand);display:grid;place-items:center;flex:none}
+.brand h1{font-size:16px;margin:0;line-height:1.2}
+.brand .sub{font-size:12.5px;color:var(--muted)}
+.stepper{list-style:none;display:flex;margin:10px 0 0;padding:0;gap:4px}
+.stepper li{flex:1}
+.stepper button{width:100%;background:none;border:0;padding:6px 2px 10px;cursor:pointer;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:4px;border-bottom:3px solid transparent;font-size:12.5px}
+.stepper .n{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12.5px;background:#eef1f5;color:var(--muted)}
+.stepper button:disabled{cursor:default;opacity:.55}
+.stepper button.done .n{background:var(--ok);color:#fff}
+.stepper button.cur{color:var(--brand);border-bottom-color:var(--brand);font-weight:650}
+.stepper button.cur .n{background:var(--brand);color:#fff}
+.stepper button:not(:disabled):hover{color:var(--brand)}
+
+/* ---------- Layout ---------- */
+main{max-width:1040px;margin:0 auto;padding:22px 16px 0}
+.step{display:none}
+.step.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.kicker{font-size:12.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--brand-2)}
+h2{font-size:26px;line-height:1.25;margin:4px 0 6px;color:var(--ink)}
+.lead{color:var(--muted);margin:0 0 16px;max-width:70ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px 20px;margin-bottom:14px}
+
+/* Mission checklist */
+.mission{display:flex;gap:10px 18px;align-items:center;flex-wrap:wrap;background:var(--accent-soft);border:1px solid #f6dcaa;border-radius:var(--r);padding:10px 16px;margin-bottom:14px}
+.mission .lbl{font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.4px;color:#8a5a00}
+.task{display:flex;align-items:center;gap:8px;font-size:14.5px}
+.task::before{content:"";width:18px;height:18px;border-radius:50%;border:2px solid #d9b56a;background:#fff;flex:none}
+.task.done{color:var(--ok)}
+.task.done::before{border-color:var(--ok);background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
+
+/* Step 1 */
+.scenario{display:flex;gap:14px;align-items:flex-start}
+.scenario .ic{font-size:30px;line-height:1}
+.scenario p{margin:0}
+mark{background:#ffe3a3;padding:0 3px;border-radius:3px}
+.terms{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.term{background:var(--bg);border-radius:10px;padding:10px 14px;font-size:14.5px}
+.term b{color:var(--brand);display:block}
+details.goal{font-size:14px;color:var(--muted);margin:-6px 0 14px}
+details.goal summary{cursor:pointer;color:var(--brand-2);font-weight:600;width:max-content}
+details.goal div{margin-top:6px;max-width:75ch}
+
+/* Lab */
+.toolbar{display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap}
+.toolbar label{font-weight:650}
+.toolbar input[type=range]{flex:1;min-width:160px;accent-color:var(--brand)}
+.val{font-weight:800;color:var(--brand);min-width:42px;font-variant-numeric:tabular-nums;font-size:18px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;cursor:pointer;font-size:14px;color:var(--ink)}
+.chip:hover{border-color:var(--brand-2);color:var(--brand)}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.scale-note{font-size:13px;color:var(--muted);width:100%}
+.lab{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.panel{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:var(--shadow)}
+.panel-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.panel-h h3{margin:0;font-size:16px}
+.pill{font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px}
+.pill.v{background:var(--ok-soft);color:var(--ok)}
+.pill.b{background:#f4eaf5;color:#8a3b8f}
+.view{position:relative;width:100%;max-width:340px;aspect-ratio:1;margin:0 auto;border-radius:10px;background:#fff;overflow:hidden;outline:1px solid var(--line)}
+.view canvas,.view svg{width:100%!important;height:100%!important;display:block}
+.hint{position:absolute;left:8px;bottom:8px;background:#000000b8;color:#fff;font-size:12px;padding:3px 9px;border-radius:999px;display:none}
+.meta{font-size:13.5px;color:var(--muted);margin-top:10px;min-height:20px;text-align:center}
+.panel .btn{width:100%;margin-top:10px}
+
+/* Questions */
+.q .qn{font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--brand-2)}
+.q .qt{font-size:17px;font-weight:650;margin:2px 0 12px}
+.choices{display:grid;gap:8px}
+.choice{display:flex;gap:12px;align-items:flex-start;text-align:left;border:2px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;font-size:15.5px;cursor:pointer;color:var(--ink);transition:border-color .15s,background .15s}
+.choice .key{flex:none;width:26px;height:26px;border-radius:7px;background:var(--bg);display:grid;place-items:center;font-weight:700;font-size:14px;color:var(--muted)}
+.choice:hover,.choice:focus-visible{border-color:var(--brand-2);outline:none}
+.choice.sel{border-color:var(--brand);background:var(--brand-soft)}
+.choice.sel .key{background:var(--brand);color:#fff}
+.choice.right{border-color:var(--ok);background:var(--ok-soft)}
+.choice.right .key{background:var(--ok);color:#fff}
+.choice.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.choice.wrong .key{background:var(--bad);color:#fff}
+.fb{display:none;margin-top:12px;padding:12px 14px;border-radius:10px;font-size:15px}
 .fb.show{display:block}
-.fb.ok{background:#e9f7ef;border:1px solid #9fd6b5}
-.fb.no{background:#fdecea;border:1px solid #f0b0a8}
-.fb.info{background:#eef4fb;border:1px solid #b8cfe8}
-.lab{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:14px 0}
-.panel{border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;background:#fbfdff}
-.panel h3{margin:0 0 6px;font-size:16px}
-.panel h3 .pill{font-size:12px;padding:1px 8px;border-radius:10px;color:#fff;margin-left:6px;vertical-align:middle}
-.pill.v{background:var(--ok)} .pill.b{background:#8a3b8f}
-.view{position:relative;width:260px;height:260px;margin:0 auto;border:1px solid #c9d6e3;background:#fff;overflow:hidden}
-.view canvas,.view svg{width:260px;height:260px;display:block}
-.hint{position:absolute;left:6px;bottom:6px;background:#000000b0;color:#fff;font-size:12px;padding:2px 8px;border-radius:10px;display:none}
-.meta{font-size:13px;color:var(--muted);margin-top:6px;min-height:20px}
-.controls{display:flex;gap:18px;align-items:center;flex-wrap:wrap;background:#f2f6fb;border-radius:10px;padding:10px 14px}
-.controls label{font-weight:600}
-input[type=range]{width:260px}
-select,button.btn,textarea{font:inherit}
-.btn{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:9px 18px;cursor:pointer;font-weight:600}
-.btn:disabled{background:#9fb3c8;cursor:not-allowed}
-.btn.ghost{background:#fff;color:var(--blue);border:2px solid var(--blue)}
-.btn.gold{background:var(--gold);color:#1d2b3a}
-.nav{max-width:980px;margin:14px auto 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 16px;display:flex;justify-content:center;gap:12px}
-.nav .info{align-self:center;color:var(--muted);font-size:14px;min-width:220px;text-align:center}
-table.sort{width:100%;border-collapse:collapse;margin:10px 0}
-table.sort td,table.sort th{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:middle}
-table.sort th{background:#e6eef8}
+.fb.ok{background:var(--ok-soft);border:1px solid #a8d9bc}
+.fb.no{background:var(--bad-soft);border:1px solid #f0b5ad}
+.fb.info{background:var(--brand-soft);border:1px solid #bcd3ec}
+
+.tip{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;color:var(--muted);margin:0 0 14px}
+
+/* Step 5: sort cards */
+.sort{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.item{background:#fff;border:2px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow)}
+.item.ok{border-color:var(--ok)}
+.item.no{border-color:var(--bad)}
+.item .top{display:flex;gap:12px;align-items:center}
+.thumb{width:74px;height:54px;border-radius:8px;flex:none;outline:1px solid var(--line)}
+.item .name{font-weight:600;font-size:15px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg button{border:2px solid var(--line);background:#fff;border-radius:10px;padding:8px;cursor:pointer;font-weight:600;color:var(--ink)}
+.seg button:hover{border-color:var(--brand-2)}
+.seg button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.item .r{font-size:14px;display:none}
+.item .r.show{display:block}
+.checkrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px}
+
+/* Step 6 */
+textarea{width:100%;min-height:110px;border:2px solid var(--line);border-radius:12px;padding:12px;resize:vertical}
+textarea:focus{border-color:var(--brand-2);outline:none}
+.summary{width:100%;border-collapse:collapse;font-size:15px}
+.summary th,.summary td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.summary thead th{background:var(--bg);font-size:13px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted)}
+.summary tbody th{color:var(--brand);width:22%}
+.summary tr:last-child th,.summary tr:last-child td{border-bottom:0}
+.result{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.score{font-size:40px;font-weight:800;color:var(--brand);line-height:1}
+.score small{font-size:16px;color:var(--muted);font-weight:600}
+.next-class{font-size:14px;color:var(--muted);margin-top:8px}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--brand);color:#fff;border:2px solid var(--brand);border-radius:10px;padding:10px 20px;cursor:pointer;font-weight:650;transition:background .15s}
+.btn:hover{background:var(--brand-2);border-color:var(--brand-2)}
+.btn:disabled{background:#c7d3e0;border-color:#c7d3e0;cursor:not-allowed}
+.btn.ghost{background:#fff;color:var(--brand)}
+.btn.ghost:hover{background:var(--brand-soft)}
+.btn.ghost:disabled{color:#a9b6c4;border-color:var(--line);background:#fff}
+.btn.gold{background:var(--accent);border-color:var(--accent);color:#1d2b3a}
 .res{font-weight:700}
 .res.ok{color:var(--ok)} .res.no{color:var(--bad)}
-.thumb{width:74px;height:54px;border-radius:6px;display:block}
-textarea{width:100%;min-height:90px;border:2px solid var(--line);border-radius:10px;padding:10px}
-.score{font-size:28px;font-weight:800;color:var(--blue)}
-.summary{width:100%;border-collapse:collapse;margin:12px 0}
-.summary td,.summary th{border:1px solid var(--line);padding:8px 10px;text-align:left}
-.summary th{background:#e6eef8}
-.callout{display:flex;gap:10px;align-items:flex-start;background:#eef4fb;border-radius:10px;padding:10px 14px;margin:10px 0}
-.callout .ic{font-size:22px}
-mark{background:#ffe3a3;padding:0 3px;border-radius:3px}
-@media (max-width:700px){.lab,.terms{grid-template-columns:1fr}.progress{margin-left:0}}
+
+/* Bottom nav */
+.bottombar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#ffffffee;backdrop-filter:blur(6px);border-top:1px solid var(--line)}
+.bottombar .in{max-width:1040px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px}
+.bottombar .info{flex:1;text-align:center;font-size:14px;color:var(--muted)}
+.bottombar .info.ready{color:var(--ok);font-weight:650}
+#next.ready{animation:pulse 1.6s ease-in-out 3}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 #1e6fb355}50%{box-shadow:0 0 0 8px #1e6fb300}}
+
+@media (max-width:760px){
+  h2{font-size:21px}
+  .lab,.terms,.sort{grid-template-columns:1fr}
+  .stepper .lb{display:none}
+  .stepper button.cur .lb{display:block}
+  .brand .sub{display:none}
+  .card{padding:16px}
+  .bottombar .info{font-size:13px}
+  .btn{padding:10px 14px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header>
-  <div>
-    <h1>Phòng thí nghiệm Vector – Bitmap</h1>
-    <div class="sub">Tin học 10 – Bài 33: Nghề thiết kế đồ hoạ máy tính • Hoạt động 2.1</div>
+
+<header class="topbar">
+  <div class="in">
+    <div class="brand">
+      <div class="mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"><polygon points="12,2 14.9,8.9 22,9.3 16.5,14 18.2,21 12,17.2 5.8,21 7.5,14 2,9.3 9.1,8.9" fill="#f5c518"/></svg></div>
+      <div>
+        <h1>Phòng thí nghiệm Vector – Bitmap</h1>
+        <div class="sub">Tin học 10 · Bài 33: Nghề thiết kế đồ hoạ máy tính · Hoạt động 2.1</div>
+      </div>
+    </div>
+    <ol class="stepper" id="prog" aria-label="Các phần của bài học"></ol>
   </div>
-  <div class="progress" aria-label="Tiến độ" id="prog"></div>
 </header>
 
 <main>
 <!-- STEP 1 -->
 <section class="step active" data-step="1">
-  <span class="tag">PHẦN 1/6 • KHỞI ĐỘNG</span>
+  <div class="kicker">Phần 1 · Khởi động</div>
   <h2>Logo của trường nên lưu ở dạng nào?</h2>
-  <div class="goal"><b>Mục tiêu:</b> Sau bài này, em <b>giải thích được</b> vì sao logo thường được thiết kế dưới dạng ảnh vector, và <b>phân loại được</b> khi nào nên dùng ảnh vector, khi nào dùng ảnh bitmap. Thời gian: khoảng 10 phút.</div>
-  <p><b>Hai thuật ngữ cần biết trước:</b></p>
-  <div class="terms">
-    <div class="term"><b>Ảnh bitmap (ảnh điểm ảnh)</b><br>Ảnh tạo bởi lưới các ô vuông nhỏ (pixel), mỗi ô một màu. Ví dụ: ảnh chụp, file .png, .jpg.</div>
-    <div class="term"><b>Ảnh vector</b><br>Ảnh mô tả bằng các đối tượng hình học (điểm, đường, hình, chữ) và công thức toán học. Ví dụ: file .svg, .ai.</div>
+  <details class="goal"><summary>🎯 Mục tiêu bài học (≈ 10 phút)</summary>
+    <div>Sau bài này, em <b>giải thích được</b> vì sao logo thường được thiết kế dưới dạng ảnh vector, và <b>phân loại được</b> khi nào nên dùng ảnh vector, khi nào dùng ảnh bitmap.</div></details>
+
+  <div class="card scenario">
+    <div class="ic" aria-hidden="true">🏫</div>
+    <p>Đoàn trường cần in logo lên <mark>huy hiệu cài áo (2 cm)</mark> và <mark>băng rôn sân trường (3 m)</mark>. Lan có file logo <b>PNG rộng 64 pixel</b>. Minh đề nghị vẽ lại logo dạng <b>vector (SVG)</b>.</p>
   </div>
-  <div class="callout"><div class="ic">🏫</div><div><b>Tình huống:</b> Đoàn trường cần in logo trường lên <mark>huy hiệu cài áo (2 cm)</mark> và lên <mark>băng rôn sân trường (3 m)</mark>. Bạn Lan có file logo dạng <b>PNG rộng 64 pixel</b>. Bạn Minh đề nghị vẽ lại logo dạng <b>vector (SVG)</b>.</div></div>
-  <p><b>Em hãy DỰ ĐOÁN trước khi thử nghiệm:</b> dùng file nào để in cả hai sản phẩm thì đẹp?</p>
-  <div class="choices" id="pred">
-    <button class="choice" data-v="png">A. File PNG 64 px của Lan là đủ, vì máy in sẽ tự làm nét.</button>
-    <button class="choice" data-v="svg">B. File vector SVG của Minh, vì phóng to bao nhiêu cũng không vỡ hình.</button>
-    <button class="choice" data-v="same">C. Hai file như nhau, chỉ khác tên đuôi.</button>
+
+  <div class="terms" style="margin-bottom:14px">
+    <div class="term"><b>Ảnh bitmap (điểm ảnh)</b>Lưới ô vuông nhỏ (pixel), mỗi ô một màu. VD: ảnh chụp, .png, .jpg.</div>
+    <div class="term"><b>Ảnh vector</b>Mô tả bằng đối tượng hình học (điểm, đường, hình, chữ) và công thức. VD: .svg, .ai.</div>
   </div>
-  <div class="fb info" id="predfb">Em đã ghi lại dự đoán. Chưa có đúng hay sai: hãy sang phần 2 để <b>tự kiểm chứng</b>. Cuối bài, em sẽ so sánh dự đoán với kết quả thí nghiệm.</div>
+
+  <div class="card q">
+    <div class="qn">Dự đoán trước khi thử nghiệm</div>
+    <div class="qt">Dùng file nào để in đẹp <u>cả hai</u> sản phẩm?</div>
+    <div class="choices" id="pred">
+      <button class="choice" data-v="png"><span class="key">A</span><span>File PNG 64 px của Lan là đủ, vì máy in sẽ tự làm nét.</span></button>
+      <button class="choice" data-v="svg"><span class="key">B</span><span>File vector SVG của Minh, vì phóng to bao nhiêu cũng không vỡ hình.</span></button>
+      <button class="choice" data-v="same"><span class="key">C</span><span>Hai file như nhau, chỉ khác tên đuôi.</span></button>
+    </div>
+    <div class="fb info" id="predfb" aria-live="polite">Đã ghi lại dự đoán. Chưa có đúng hay sai – hãy sang phần 2 để <b>tự kiểm chứng</b>. Cuối bài em sẽ so sánh lại.</div>
+  </div>
 </section>
 
 <!-- STEP 2 -->
 <section class="step" data-step="2">
-  <span class="tag">PHẦN 2/6 • THÍ NGHIỆM 1: PHÓNG TO</span>
-  <h2>Kéo thanh trượt để phóng to hai logo</h2>
-  <p>Hai logo dưới đây trông <b>giống hệt nhau</b> ở kích thước ban đầu. Bên trái là file bitmap 64×64 pixel, bên phải là file vector. Hãy phóng to dần và <b>quan sát mép ngôi sao</b>.</p>
-  <div class="controls">
-    <label for="z1">Mức phóng to:</label>
+  <div class="kicker">Phần 2 · Thí nghiệm 1</div>
+  <h2>Phóng to hai logo</h2>
+  <p class="lead">Ở kích thước ban đầu hai logo giống hệt nhau. Phóng to dần và <b>quan sát mép ngôi sao</b>.</p>
+  <div class="mission"><span class="lbl">Nhiệm vụ</span>
+    <span class="task" data-t="t2zoom">Phóng to ít nhất 4×</span>
+    <span class="task" data-t="t2q">Trả lời đúng câu hỏi 1</span>
+  </div>
+  <div class="card toolbar">
+    <label for="z1">Phóng to</label>
     <input type="range" id="z1" min="1" max="16" step="1" value="1" aria-describedby="z1v">
-    <span id="z1v" class="res">1×</span>
-    <span style="color:var(--muted)">(1× ≈ huy hiệu • 16× ≈ băng rôn)</span>
+    <span id="z1v" class="val">1×</span>
+    <div class="chips" data-for="z1"><button class="chip" data-z="1">1×</button><button class="chip" data-z="4">4×</button><button class="chip" data-z="8">8×</button><button class="chip" data-z="16">16×</button></div>
+    <div class="scale-note">1× ≈ huy hiệu · 16× ≈ băng rôn</div>
   </div>
   <div class="lab">
-    <div class="panel"><h3>Logo bitmap<span class="pill b">PNG 64×64</span></h3>
+    <div class="panel"><div class="panel-h"><h3>Logo bitmap</h3><span class="pill b">PNG 64×64</span></div>
       <div class="view"><canvas id="b1" width="260" height="260" aria-label="Logo bitmap đang phóng to"></canvas><div class="hint" id="h1a">↖ Mép ngôi sao</div></div>
       <div class="meta" id="m1a"></div></div>
-    <div class="panel"><h3>Logo vector<span class="pill v">SVG</span></h3>
+    <div class="panel"><div class="panel-h"><h3>Logo vector</h3><span class="pill v">SVG</span></div>
       <div class="view" id="v1"></div>
       <div class="meta" id="m1b"></div></div>
   </div>
-  <p><b>Câu hỏi 1.</b> Ở mức phóng to <b>từ 4× trở lên</b>, mép ngôi sao của logo <b>bitmap</b> trông như thế nào? <i>(Hãy phóng lên ít nhất 4× rồi mới trả lời.)</i></p>
-  <div class="choices" data-q="q1">
-    <button class="choice" data-c="0" data-fb="Chưa đúng. Hãy kéo lên 4–6× và nhìn kĩ mép ngôi sao bên trái: mép có còn trơn không?">A. Vẫn trơn, sắc nét như bên vector.</button>
-    <button class="choice" data-c="1" data-fb="Chính xác! Ảnh bitmap chỉ có 64×64 ô màu. Khi phóng to, mỗi ô bị kéo thành một khối vuông lớn nên mép bị răng cưa (vỡ hình). Ảnh vector được máy tính vẽ lại từ công thức ở mọi kích thước nên luôn sắc nét.">B. Bị răng cưa, lộ ra các ô vuông (vỡ hình).</button>
-    <button class="choice" data-c="0" data-fb="Chưa đúng. Màu sắc không đổi. Hãy để ý hình dạng mép ngôi sao khi phóng to.">C. Bị đổi sang màu khác.</button>
+  <div class="card q">
+    <div class="qn">Câu hỏi 1</div>
+    <div class="qt">Ở mức từ 4× trở lên, mép ngôi sao của logo <u>bitmap</u> trông thế nào?</div>
+    <div class="choices" data-q="q1">
+      <button class="choice" data-c="0" data-fb="Chưa đúng. Hãy kéo lên 4–6× và nhìn kĩ mép ngôi sao bên trái: mép có còn trơn không?"><span class="key">A</span><span>Vẫn trơn, sắc nét như bên vector.</span></button>
+      <button class="choice" data-c="1" data-fb="Chính xác! Ảnh bitmap chỉ có 64×64 ô màu. Khi phóng to, mỗi ô bị kéo thành một khối vuông lớn nên mép bị răng cưa (vỡ hình). Ảnh vector được máy tính vẽ lại từ công thức ở mọi kích thước nên luôn sắc nét."><span class="key">B</span><span>Bị răng cưa, lộ ra các ô vuông (vỡ hình).</span></button>
+      <button class="choice" data-c="0" data-fb="Chưa đúng. Màu sắc không đổi. Hãy để ý hình dạng mép ngôi sao khi phóng to."><span class="key">C</span><span>Bị đổi sang màu khác.</span></button>
+    </div>
+    <div class="fb" id="fb-q1" aria-live="polite"></div>
   </div>
-  <div class="fb" id="fb-q1"></div>
 </section>
 
 <!-- STEP 3 -->
 <section class="step" data-step="3">
-  <span class="tag">PHẦN 3/6 • THÍ NGHIỆM 2: TĂNG ĐỘ PHÂN GIẢI</span>
-  <h2>Nếu tăng số pixel của ảnh bitmap thì sao?</h2>
-  <p>Bạn Lan đề nghị: “Xuất logo bitmap to hơn là được!”. Hãy <b>thay đổi độ phân giải</b> và <b>mức phóng to</b>, rồi so sánh chất lượng và <b>dung lượng dữ liệu</b>.</p>
-  <div class="controls">
-    <label for="res">Độ phân giải bitmap:</label>
-    <select id="res"><option value="32">32×32</option><option value="64" selected>64×64</option><option value="128">128×128</option><option value="512">512×512</option></select>
-    <label for="z2">Phóng to:</label>
-    <input type="range" id="z2" min="1" max="64" step="1" value="16"><span id="z2v" class="res">16×</span>
+  <div class="kicker">Phần 3 · Thí nghiệm 2</div>
+  <h2>Tăng số pixel của ảnh bitmap thì sao?</h2>
+  <p class="lead">Lan nói: “Xuất logo bitmap to hơn là được!”. Đổi độ phân giải, phóng to, rồi so sánh <b>chất lượng</b> và <b>dung lượng</b>.</p>
+  <div class="mission"><span class="lbl">Nhiệm vụ</span>
+    <span class="task" data-t="t3res">Chọn 512×512</span>
+    <span class="task" data-t="t3zoom">Phóng to 64×</span>
+    <span class="task" data-t="t3q">Trả lời đúng câu hỏi 2</span>
+  </div>
+  <div class="card toolbar">
+    <label for="res">Độ phân giải</label>
+    <div class="chips" id="resChips"><button class="chip" data-r="32">32×32</button><button class="chip" data-r="64">64×64</button><button class="chip" data-r="128">128×128</button><button class="chip" data-r="512">512×512</button></div>
+    <select id="res" hidden><option value="32">32×32</option><option value="64" selected>64×64</option><option value="128">128×128</option><option value="512">512×512</option></select>
+  </div>
+  <div class="card toolbar">
+    <label for="z2">Phóng to</label>
+    <input type="range" id="z2" min="1" max="64" step="1" value="16"><span id="z2v" class="val">16×</span>
+    <div class="chips" data-for="z2"><button class="chip" data-z="1">1×</button><button class="chip" data-z="16">16×</button><button class="chip" data-z="32">32×</button><button class="chip" data-z="64">64×</button></div>
   </div>
   <div class="lab">
-    <div class="panel"><h3>Logo bitmap<span class="pill b" id="rtag">64×64</span></h3>
+    <div class="panel"><div class="panel-h"><h3>Logo bitmap</h3><span class="pill b" id="rtag">64×64</span></div>
       <div class="view"><canvas id="b2" width="260" height="260" aria-label="Logo bitmap với độ phân giải đã chọn"></canvas></div>
       <div class="meta" id="m2a"></div></div>
-    <div class="panel"><h3>Logo vector<span class="pill v">SVG</span></h3>
+    <div class="panel"><div class="panel-h"><h3>Logo vector</h3><span class="pill v">SVG</span></div>
       <div class="view" id="v2"></div>
       <div class="meta" id="m2b"></div></div>
   </div>
-  <div class="callout"><div class="ic">💡</div><div>Gợi ý thử: chọn <b>512×512</b> rồi kéo phóng to lên <b>64×</b>. Ảnh có còn nét không? Dung lượng tăng bao nhiêu lần so với 64×64?</div></div>
-  <p><b>Câu hỏi 2.</b> Từ thí nghiệm, em rút ra nhận xét nào <b>đúng nhất</b>?</p>
-  <div class="choices" data-q="q2">
-    <button class="choice" data-c="0" data-fb="Chưa đúng. Hãy chọn 512×512 rồi phóng to 64×: ảnh vẫn bị vỡ. Tăng độ phân giải chỉ đẩy lùi chứ không xoá được hiện tượng vỡ hình.">A. Chỉ cần tăng độ phân giải đủ lớn thì bitmap sẽ không bao giờ vỡ hình.</button>
-    <button class="choice" data-c="1" data-fb="Chính xác! Tăng pixel thì nét hơn nhưng dung lượng tăng rất nhanh (gấp đôi cạnh thì gấp 4 lần dữ liệu), và khi phóng đủ lớn ảnh vẫn vỡ. File vector nhỏ gọn và giữ nguyên dung lượng ở mọi kích thước in.">B. Tăng độ phân giải giúp nét hơn nhưng dung lượng tăng rất nhanh, và phóng đủ lớn vẫn vỡ; vector nhỏ gọn và luôn nét.</button>
-    <button class="choice" data-c="0" data-fb="Chưa đúng. Hãy đọc dòng dung lượng dưới mỗi khung: dung lượng của file vector có thay đổi khi phóng to không?">C. File vector có dung lượng tăng theo mức phóng to.</button>
+  <div class="card q">
+    <div class="qn">Câu hỏi 2</div>
+    <div class="qt">Em rút ra nhận xét nào <u>đúng nhất</u>?</div>
+    <div class="choices" data-q="q2">
+      <button class="choice" data-c="0" data-fb="Chưa đúng. Hãy chọn 512×512 rồi phóng to 64×: ảnh vẫn bị vỡ. Tăng độ phân giải chỉ đẩy lùi chứ không xoá được hiện tượng vỡ hình."><span class="key">A</span><span>Chỉ cần tăng độ phân giải đủ lớn thì bitmap sẽ không bao giờ vỡ hình.</span></button>
+      <button class="choice" data-c="1" data-fb="Chính xác! Tăng pixel thì nét hơn nhưng dung lượng tăng rất nhanh (gấp đôi cạnh thì gấp 4 lần dữ liệu), và khi phóng đủ lớn ảnh vẫn vỡ. File vector nhỏ gọn và giữ nguyên dung lượng ở mọi kích thước in."><span class="key">B</span><span>Tăng độ phân giải giúp nét hơn nhưng dung lượng tăng rất nhanh, và phóng đủ lớn vẫn vỡ; vector nhỏ gọn và luôn nét.</span></button>
+      <button class="choice" data-c="0" data-fb="Chưa đúng. Hãy đọc dòng dung lượng dưới mỗi khung: dung lượng của file vector có thay đổi khi phóng to không?"><span class="key">C</span><span>File vector có dung lượng tăng theo mức phóng to.</span></button>
+    </div>
+    <div class="fb" id="fb-q2" aria-live="polite"></div>
   </div>
-  <div class="fb" id="fb-q2"></div>
 </section>
 
 <!-- STEP 4 -->
 <section class="step" data-step="4">
-  <span class="tag">PHẦN 4/6 • THÍ NGHIỆM 3: CHỈNH SỬA TỪNG ĐỐI TƯỢNG</span>
-  <h2>Đổi màu ngôi sao sang đỏ</h2>
-  <p>Ban giám hiệu muốn đổi <b>ngôi sao vàng thành ngôi sao đỏ</b>. Hãy bấm nút đổi màu ở <b>cả hai</b> logo, sau đó phóng to để kiểm tra kết quả.</p>
-  <div class="controls">
-    <label for="z3">Phóng to:</label><input type="range" id="z3" min="1" max="16" step="1" value="1"><span id="z3v" class="res">1×</span>
+  <div class="kicker">Phần 4 · Thí nghiệm 3</div>
+  <h2>Đổi ngôi sao vàng thành đỏ</h2>
+  <p class="lead">Ban giám hiệu muốn ngôi sao màu đỏ. Bấm đổi màu ở <b>cả hai</b> logo, rồi phóng to để kiểm tra.</p>
+  <div class="mission"><span class="lbl">Nhiệm vụ</span>
+    <span class="task" data-t="t4b">Đổi màu logo bitmap</span>
+    <span class="task" data-t="t4v">Đổi màu logo vector</span>
+    <span class="task" data-t="t4zoom">Phóng to 4–6×</span>
+    <span class="task" data-t="t4q">Trả lời đúng câu hỏi 3</span>
+  </div>
+  <div class="card toolbar">
+    <label for="z3">Phóng to</label><input type="range" id="z3" min="1" max="16" step="1" value="1"><span id="z3v" class="val">1×</span>
+    <div class="chips" data-for="z3"><button class="chip" data-z="1">1×</button><button class="chip" data-z="4">4×</button><button class="chip" data-z="6">6×</button><button class="chip" data-z="12">12×</button></div>
   </div>
   <div class="lab">
-    <div class="panel"><h3>Logo bitmap<span class="pill b">PNG 64×64</span></h3>
+    <div class="panel"><div class="panel-h"><h3>Logo bitmap</h3><span class="pill b">PNG 64×64</span></div>
       <div class="view"><canvas id="b3" width="260" height="260" aria-label="Logo bitmap để đổi màu"></canvas></div>
-      <p><button class="btn" id="recolorB">Tô đỏ các pixel màu vàng</button></p>
-      <div class="meta" id="m3a">Bitmap không biết đâu là “ngôi sao”; máy chỉ thay những ô có màu gần với màu vàng.</div></div>
-    <div class="panel"><h3>Logo vector<span class="pill v">SVG</span></h3>
+      <button class="btn" id="recolorB">🎨 Tô đỏ các pixel màu vàng</button>
+      <div class="meta" id="m3a">Bitmap không biết đâu là “ngôi sao”: máy chỉ thay những ô có màu gần với vàng.</div></div>
+    <div class="panel"><div class="panel-h"><h3>Logo vector</h3><span class="pill v">SVG</span></div>
       <div class="view" id="v3"></div>
-      <p><button class="btn" id="recolorV">Chọn đối tượng “ngôi sao” → đổi màu đỏ</button></p>
-      <div class="meta" id="m3b">Vector lưu ngôi sao là một đối tượng riêng nên có thể chọn và đổi thuộc tính màu.</div></div>
+      <button class="btn" id="recolorV">🎯 Chọn “ngôi sao” → đổi màu đỏ</button>
+      <div class="meta" id="m3b">Vector lưu ngôi sao là một đối tượng riêng nên có thể chọn và đổi màu.</div></div>
   </div>
-  <p><b>Câu hỏi 3.</b> Sau khi đổi màu và phóng to khoảng 4–6×, em thấy logo <b>bitmap</b> còn gì khác so với logo vector? Vì sao?</p>
-  <div class="choices" data-q="q3">
-    <button class="choice" data-c="0" data-fb="Chưa đúng. Hãy bấm cả hai nút, phóng to 4–6× và nhìn kĩ mép ngôi sao bên trái.">A. Không có gì khác, hai logo giống hệt nhau.</button>
-    <button class="choice" data-c="1" data-fb="Chính xác! Mép ngôi sao bitmap có các pixel pha trộn giữa vàng và xanh. Những pixel này không đủ “vàng” nên không được tô lại, tạo ra viền lem màu cũ. Với vector, ngôi sao là một đối tượng nên đổi màu sạch chỉ bằng một thao tác. Vì vậy logo cần chỉnh sửa nhiều lần nên được thiết kế bằng vector.">B. Mép ngôi sao còn viền lem màu vàng – cam, vì bitmap chỉ là các pixel, không có đối tượng “ngôi sao” để chọn.</button>
-    <button class="choice" data-c="0" data-fb="Chưa đúng. Kích thước ngôi sao không thay đổi. Hãy quan sát kĩ màu ở mép ngôi sao.">C. Ngôi sao bitmap bị nhỏ đi.</button>
+  <div class="card q">
+    <div class="qn">Câu hỏi 3</div>
+    <div class="qt">Sau khi đổi màu và phóng to 4–6×, logo <u>bitmap</u> khác logo vector ở điểm nào? Vì sao?</div>
+    <div class="choices" data-q="q3">
+      <button class="choice" data-c="0" data-fb="Chưa đúng. Hãy bấm cả hai nút, phóng to 4–6× và nhìn kĩ mép ngôi sao bên trái."><span class="key">A</span><span>Không có gì khác, hai logo giống hệt nhau.</span></button>
+      <button class="choice" data-c="1" data-fb="Chính xác! Mép ngôi sao bitmap có các pixel pha trộn giữa vàng và xanh. Những pixel này không đủ “vàng” nên không được tô lại, tạo ra viền lem màu cũ. Với vector, ngôi sao là một đối tượng nên đổi màu sạch chỉ bằng một thao tác. Vì vậy logo cần chỉnh sửa nhiều lần nên được thiết kế bằng vector."><span class="key">B</span><span>Mép ngôi sao còn viền lem màu vàng – cam, vì bitmap chỉ là các pixel, không có đối tượng “ngôi sao” để chọn.</span></button>
+      <button class="choice" data-c="0" data-fb="Chưa đúng. Kích thước ngôi sao không thay đổi. Hãy quan sát kĩ màu ở mép ngôi sao."><span class="key">C</span><span>Ngôi sao bitmap bị nhỏ đi.</span></button>
+    </div>
+    <div class="fb" id="fb-q3" aria-live="polite"></div>
   </div>
-  <div class="fb" id="fb-q3"></div>
 </section>
 
 <!-- STEP 5 -->
 <section class="step" data-step="5">
-  <span class="tag">PHẦN 5/6 • VẬN DỤNG – PHÂN TÍCH</span>
-  <h2>Chọn định dạng phù hợp cho từng sản phẩm</h2>
-  <p>Vector không phải lúc nào cũng tốt hơn! Với mỗi sản phẩm, hãy chọn định dạng phù hợp nhất rồi bấm <b>Kiểm tra</b>.</p>
-  <table class="sort" id="sortTable">
-    <tr><th style="width:90px">Hình</th><th>Sản phẩm</th><th style="width:170px">Định dạng</th><th style="width:40%">Phản hồi</th></tr>
-  </table>
-  <p><button class="btn gold" id="checkSort">Kiểm tra</button> <span id="sortScore" class="res"></span></p>
+  <div class="kicker">Phần 5 · Vận dụng</div>
+  <h2>Chọn định dạng cho từng sản phẩm</h2>
+  <p class="lead">Vector không phải lúc nào cũng tốt hơn! Chọn định dạng phù hợp nhất cho mỗi sản phẩm rồi bấm <b>Kiểm tra</b>.</p>
+  <div class="mission"><span class="lbl">Nhiệm vụ</span>
+    <span class="task" data-t="t5pick">Chọn đủ 4 sản phẩm</span>
+    <span class="task" data-t="t5check">Đúng 4/4</span>
+  </div>
+  <div class="sort" id="sortTable"></div>
+  <div class="checkrow"><button class="btn gold" id="checkSort">Kiểm tra</button> <span id="sortScore" class="res" aria-live="polite"></span></div>
 </section>
 
 <!-- STEP 6 -->
 <section class="step" data-step="6">
-  <span class="tag">PHẦN 6/6 • TỔNG KẾT & TỰ ĐÁNH GIÁ</span>
+  <div class="kicker">Phần 6 · Tổng kết</div>
   <h2>Em đã khám phá được gì?</h2>
-  <div class="callout" id="predCompare"></div>
-  <p><b>Viết bằng lời của em (2–3 câu):</b> Vì sao logo thường được thiết kế dưới dạng ảnh vector?</p>
-  <textarea id="explain" placeholder="Gợi ý: phóng to – chất lượng; dung lượng; chỉnh sửa đối tượng..."></textarea>
-  <p><button class="btn ghost" id="showModel">So sánh với đáp án mẫu</button></p>
-  <div class="fb info" id="model"><b>Đáp án mẫu:</b> Logo được dùng ở nhiều kích thước, từ huy hiệu nhỏ đến băng rôn lớn. Ảnh vector được vẽ từ các đối tượng hình học nên phóng to, thu nhỏ không bị vỡ hình. File vector có dung lượng nhỏ và dễ chỉnh sửa từng thành phần (màu, chữ, hình). Ảnh bitmap phù hợp với ảnh chụp có nhiều màu chuyển sắc.<br><b>Tự kiểm tra:</b> câu trả lời của em đã nêu đủ 3 ý (① không vỡ hình khi co giãn, ② dung lượng nhỏ, ③ dễ chỉnh sửa đối tượng) chưa?</div>
-  <table class="summary">
-    <tr><th></th><th>Ảnh bitmap</th><th>Ảnh vector</th></tr>
-    <tr><td><b>Cấu tạo</b></td><td>Lưới điểm ảnh (pixel)</td><td>Đối tượng hình học + công thức</td></tr>
-    <tr><td><b>Phóng to</b></td><td>Vỡ hình, răng cưa</td><td>Luôn sắc nét</td></tr>
-    <tr><td><b>Dung lượng</b></td><td>Tăng theo số pixel</td><td>Nhỏ, không đổi theo kích thước in</td></tr>
-    <tr><td><b>Chỉnh sửa</b></td><td>Sửa từng pixel</td><td>Chọn và sửa từng đối tượng</td></tr>
-    <tr><td><b>Phù hợp</b></td><td>Ảnh chụp, tranh nhiều chuyển sắc</td><td>Logo, biểu tượng, hình minh hoạ phẳng, chữ</td></tr>
-  </table>
-  <p>Điểm của em (lần trả lời đầu tiên): <span class="score" id="finalScore">–</span></p>
-  <p><button class="btn" id="finish">Hoàn thành & gửi kết quả</button> <span id="sent" class="res ok"></span></p>
-  <p style="color:var(--muted);font-size:14px">Bước tiếp theo trên lớp: thảo luận cặp đôi Câu 2 Hoạt động 1 – “Một logo tốt cần đáp ứng những yêu cầu gì?”</p>
+  <div class="card scenario" id="predCompare"></div>
+
+  <div class="card">
+    <div class="q"><div class="qn">Tự giải thích (2–3 câu)</div>
+    <div class="qt">Vì sao logo thường được thiết kế dưới dạng ảnh vector?</div></div>
+    <textarea id="explain" placeholder="Gợi ý: phóng to – chất lượng; dung lượng; chỉnh sửa đối tượng..."></textarea>
+    <p style="margin:12px 0 0"><button class="btn ghost" id="showModel">So sánh với đáp án mẫu</button></p>
+    <div class="fb info" id="model"><b>Đáp án mẫu:</b> Logo được dùng ở nhiều kích thước, từ huy hiệu nhỏ đến băng rôn lớn. Ảnh vector được vẽ từ các đối tượng hình học nên phóng to, thu nhỏ không bị vỡ hình. File vector có dung lượng nhỏ và dễ chỉnh sửa từng thành phần (màu, chữ, hình). Ảnh bitmap phù hợp với ảnh chụp có nhiều màu chuyển sắc.<br><b>Tự kiểm tra:</b> câu trả lời của em đã nêu đủ 3 ý (① không vỡ hình khi co giãn, ② dung lượng nhỏ, ③ dễ chỉnh sửa đối tượng) chưa?</div>
+  </div>
+
+  <div class="card" style="padding:6px 8px">
+    <table class="summary">
+      <thead><tr><th></th><th>Ảnh bitmap</th><th>Ảnh vector</th></tr></thead>
+      <tbody>
+      <tr><th>Cấu tạo</th><td>Lưới điểm ảnh (pixel)</td><td>Đối tượng hình học + công thức</td></tr>
+      <tr><th>Phóng to</th><td>Vỡ hình, răng cưa</td><td>Luôn sắc nét</td></tr>
+      <tr><th>Dung lượng</th><td>Tăng theo số pixel</td><td>Nhỏ, không đổi theo kích thước in</td></tr>
+      <tr><th>Chỉnh sửa</th><td>Sửa từng pixel</td><td>Chọn và sửa từng đối tượng</td></tr>
+      <tr><th>Phù hợp</th><td>Ảnh chụp, tranh nhiều chuyển sắc</td><td>Logo, biểu tượng, hình minh hoạ phẳng, chữ</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card result">
+    <div><div class="qn" style="font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px">Điểm (lần trả lời đầu tiên)</div>
+      <div class="score" id="finalScore">–</div></div>
+    <div style="flex:1;min-width:220px"><button class="btn" id="finish">Hoàn thành &amp; gửi kết quả</button> <div id="sent" class="res ok" style="margin-top:8px"></div></div>
+  </div>
+  <p class="next-class">➡ Bước tiếp theo trên lớp: thảo luận cặp đôi Câu 2 Hoạt động 1 – “Một logo tốt cần đáp ứng những yêu cầu gì?”</p>
 </section>
 </main>
-<div style="padding:0 16px 30px"><div class="nav">
-  <button class="btn ghost" id="prev">← Quay lại</button>
-  <div class="info" id="navinfo"></div>
-  <button class="btn" id="next">Tiếp theo →</button>
-</div></div>
+
+<nav class="bottombar" aria-label="Điều hướng bài học">
+  <div class="in">
+    <button class="btn ghost" id="prev">← Quay lại</button>
+    <div class="info" id="navinfo" aria-live="polite"></div>
+    <button class="btn" id="next">Tiếp theo →</button>
+  </div>
+</nav>
 
 <script>
 // ---------- SCORM 1.2 (optional; works standalone) ----------
@@ -262,115 +423,157 @@ function drawZoom(canvas,src,z){
 }
 function svgBytes(color){return new Blob([logoSVG(color)]).size;}
 function kb(n){return n<1024?n+" byte":(n/1024).toFixed(1).replace(".",",")+" KB";}
+function $(id){return document.getElementById(id);}
+
+// ---------- Mission checklist ----------
+function tick(id){var t=document.querySelector('[data-t="'+id+'"]');if(t)t.classList.add("done");}
 
 // ---------- Step navigation ----------
 var cur=1,N=6,unlocked={1:false,2:false,3:false,4:false,5:false};
-var prog=document.getElementById("prog");for(var i=1;i<=N;i++){var s=document.createElement("span");prog.appendChild(s);}
+var labels=["Khởi động","Phóng to","Độ phân giải","Chỉnh sửa","Vận dụng","Tổng kết"];
+var prog=$("prog");
+labels.forEach(function(l,i){var li=document.createElement("li");
+  li.innerHTML='<button type="button" data-go="'+(i+1)+'"><span class="n">'+(i+1)+'</span><span class="lb">'+l+'</span></button>';
+  prog.appendChild(li);});
+function reachable(n){for(var k=1;k<n;k++)if(!unlocked[k])return false;return true;}
+prog.addEventListener("click",function(e){var b=e.target.closest("button[data-go]");if(b&&!b.disabled)show(+b.dataset.go);});
+function setInfo(){
+  var info=$("navinfo");
+  if(cur===N){info.textContent="Phần "+N+"/"+N+" · Tổng kết";info.className="info";return;}
+  if(unlocked[cur]){info.textContent="✓ Đã hoàn thành – bấm Tiếp theo";info.className="info ready";}
+  else{info.textContent="Hoàn thành nhiệm vụ để mở phần tiếp theo";info.className="info";}
+}
+function refreshStepper(){
+  prog.querySelectorAll("button").forEach(function(b,i){var n=i+1;
+    b.disabled=!reachable(n);
+    b.className=n===cur?"cur":(unlocked[n]||n<cur&&reachable(n+1)?"done":"");
+    if(n===cur)b.setAttribute("aria-current","step");else b.removeAttribute("aria-current");});
+}
 function show(n){
   cur=n;document.querySelectorAll(".step").forEach(function(el){el.classList.toggle("active",+el.dataset.step===n);});
-  prog.querySelectorAll("span").forEach(function(s,i){s.className=i+1<n?"done":(i+1===n?"cur":"");});
-  document.getElementById("prev").disabled=n===1;
-  var nx=document.getElementById("next");nx.style.display=n===N?"none":"";nx.disabled=!unlocked[n];
-  document.getElementById("navinfo").textContent=unlocked[n]||n===N?"Phần "+n+"/"+N:"Hoàn thành nhiệm vụ để mở phần tiếp theo";
+  $("prev").disabled=n===1;
+  var nx=$("next");nx.style.display=n===N?"none":"";nx.disabled=!unlocked[n];nx.classList.remove("ready");
+  setInfo();refreshStepper();
   if(n===6)buildSummary();
-  window.scrollTo(0,0);
+  window.scrollTo({top:0});
 }
-document.getElementById("prev").onclick=function(){if(cur>1)show(cur-1);};
-document.getElementById("next").onclick=function(){if(cur<N&&unlocked[cur])show(cur+1);};
-function unlock(n){unlocked[n]=true;if(cur===n){document.getElementById("next").disabled=false;document.getElementById("navinfo").textContent="Phần "+n+"/"+N+" – đã hoàn thành ✓";}}
+$("prev").onclick=function(){if(cur>1)show(cur-1);};
+$("next").onclick=function(){if(cur<N&&unlocked[cur])show(cur+1);};
+function unlock(n){var first=!unlocked[n];unlocked[n]=true;refreshStepper();
+  if(cur===n){var nx=$("next");nx.disabled=false;setInfo();if(first){nx.classList.remove("ready");void nx.offsetWidth;nx.classList.add("ready");}}}
+
+// ---------- Zoom preset chips ----------
+function syncChips(rangeId){var v=$(rangeId).value;
+  document.querySelectorAll('.chips[data-for="'+rangeId+'"] .chip').forEach(function(c){c.classList.toggle("on",c.dataset.z===v);});}
+document.querySelectorAll(".chips[data-for]").forEach(function(box){
+  box.addEventListener("click",function(e){var c=e.target.closest(".chip");if(!c)return;
+    var r=$(box.dataset.for);r.value=c.dataset.z;r.dispatchEvent(new Event("input"));});});
 
 // ---------- Step 1: prediction ----------
 var prediction=null;
 document.querySelectorAll("#pred .choice").forEach(function(b){b.onclick=function(){
   document.querySelectorAll("#pred .choice").forEach(function(x){x.classList.remove("sel");});b.classList.add("sel");
-  prediction=b.dataset.v;document.getElementById("predfb").classList.add("show");unlock(1);};});
+  prediction=b.dataset.v;$("predfb").classList.add("show");unlock(1);};});
 
 // ---------- Questions with feedback, scored on first attempt ----------
 var score={},maxZoomSeen={1:1,2:1,3:1},recolored={b:false,v:false};
 document.querySelectorAll(".choices[data-q]").forEach(function(group){
   var q=group.dataset.q;
   group.querySelectorAll(".choice").forEach(function(b){b.onclick=function(){
-    var fb=document.getElementById("fb-"+q);
-    if(q==="q1"&&maxZoomSeen[1]<4){fb.className="fb show info";fb.textContent="Hãy kéo thanh trượt lên ít nhất 4× để quan sát trước khi trả lời nhé!";return;}
+    var fb=$("fb-"+q);
+    if(q==="q1"&&maxZoomSeen[1]<4){fb.className="fb show info";fb.textContent="Hãy phóng to ít nhất 4× để quan sát trước khi trả lời nhé!";return;}
     if(q==="q3"&&!(recolored.b&&recolored.v)){fb.className="fb show info";fb.textContent="Hãy bấm nút đổi màu ở CẢ HAI logo trước, rồi phóng to để kiểm tra.";return;}
     var ok=b.dataset.c==="1";if(!(q in score))score[q]=ok?1:0;
     group.querySelectorAll(".choice").forEach(function(x){x.classList.remove("right","wrong");});
     b.classList.add(ok?"right":"wrong");
     fb.className="fb show "+(ok?"ok":"no");fb.textContent=(ok?"✔ ":"✘ ")+b.dataset.fb;
-    if(ok)unlock({q1:2,q2:3,q3:4}[q]);
+    if(ok){tick({q1:"t2q",q2:"t3q",q3:"t4q"}[q]);unlock({q1:2,q2:3,q3:4}[q]);}
   };});
 });
 
 // ---------- Step 2 ----------
-var V1=document.getElementById("v1"),B1=document.getElementById("b1");
-function upd1(){var z=+document.getElementById("z1").value;maxZoomSeen[1]=Math.max(maxZoomSeen[1],z);
-  document.getElementById("z1v").textContent=z+"×";V1.innerHTML=logoSVG(starColor,vb(z).str);
+var V1=$("v1"),B1=$("b1");
+function upd1(){var z=+$("z1").value;maxZoomSeen[1]=Math.max(maxZoomSeen[1],z);if(z>=4)tick("t2zoom");
+  $("z1v").textContent=z+"×";V1.innerHTML=logoSVG(starColor,vb(z).str);syncChips("z1");
   bitmapOf(64,starColor,function(c){drawZoom(B1,c,z);});
-  document.getElementById("h1a").style.display=z>=4?"block":"none";
-  document.getElementById("m1a").textContent="Dữ liệu: 64×64 = 4 096 pixel • "+(z>=4?"⚠ mép bị răng cưa":"trông vẫn ổn");
-  document.getElementById("m1b").textContent="Dữ liệu: "+kb(svgBytes(starColor))+" mô tả hình • vẽ lại ở mọi kích thước";}
-document.getElementById("z1").oninput=upd1;
+  $("h1a").style.display=z>=4?"block":"none";
+  $("m1a").textContent="64×64 = 4 096 pixel · "+(z>=4?"⚠ mép bị răng cưa":"trông vẫn ổn");
+  $("m1b").textContent=kb(svgBytes(starColor))+" mô tả hình · vẽ lại ở mọi kích thước";}
+$("z1").oninput=upd1;
 
 // ---------- Step 3 ----------
-var V2=document.getElementById("v2"),B2=document.getElementById("b2"),tried={};
-function upd2(){var z=+document.getElementById("z2").value,R=+document.getElementById("res").value;
-  document.getElementById("z2v").textContent=z+"×";document.getElementById("rtag").textContent=R+"×"+R;tried[R]=1;
+var V2=$("v2"),B2=$("b2"),tried={};
+function upd2(){var z=+$("z2").value,R=+$("res").value;
+  $("z2v").textContent=z+"×";$("rtag").textContent=R+"×"+R;tried[R]=1;syncChips("z2");
+  if(R===512)tick("t3res");if(z===64)tick("t3zoom");
+  document.querySelectorAll("#resChips .chip").forEach(function(c){c.classList.toggle("on",+c.dataset.r===R);});
   V2.innerHTML=logoSVG(starColor,vb(z).str);bitmapOf(R,starColor,function(c){drawZoom(B2,c,z);});
-  var bytes=R*R*4;document.getElementById("m2a").innerHTML="Dữ liệu điểm ảnh: <b>"+R+"×"+R+"×4 byte = "+kb(bytes)+"</b> (chưa nén) • gấp "+(bytes/(64*64*4)).toString().replace(".",",")+" lần bản 64×64";
-  document.getElementById("m2b").innerHTML="Dữ liệu mô tả: <b>"+kb(svgBytes(starColor))+"</b> – không đổi dù in to hay nhỏ";}
-document.getElementById("z2").oninput=upd2;document.getElementById("res").onchange=upd2;
+  var bytes=R*R*4;$("m2a").innerHTML="<b>"+R+"×"+R+"×4 byte = "+kb(bytes)+"</b> (chưa nén)<br>gấp "+(bytes/(64*64*4)).toString().replace(".",",")+" lần bản 64×64";
+  $("m2b").innerHTML="<b>"+kb(svgBytes(starColor))+"</b><br>không đổi dù in to hay nhỏ";}
+$("z2").oninput=upd2;$("res").onchange=upd2;
+$("resChips").addEventListener("click",function(e){var c=e.target.closest(".chip");if(!c)return;$("res").value=c.dataset.r;upd2();});
 
 // ---------- Step 4 ----------
-var V3=document.getElementById("v3"),B3=document.getElementById("b3"),vColor=starColor,bSrc=null;
-function upd3(){var z=+document.getElementById("z3").value;document.getElementById("z3v").textContent=z+"×";
+var V3=$("v3"),B3=$("b3"),vColor=starColor,bSrc=null;
+function upd3(){var z=+$("z3").value;$("z3v").textContent=z+"×";syncChips("z3");
+  if(z>=4)tick("t4zoom");
   V3.innerHTML=logoSVG(vColor,vb(z).str);
   if(bSrc)drawZoom(B3,bSrc,z);else bitmapOf(64,starColor,function(c){var k=document.createElement("canvas");k.width=64;k.height=64;k.getContext("2d").drawImage(c,0,0);bSrc=k;drawZoom(B3,bSrc,z);});}
-document.getElementById("z3").oninput=upd3;
-document.getElementById("recolorV").onclick=function(){vColor="#d62828";recolored.v=true;upd3();document.getElementById("m3b").textContent="✔ Đã đổi thuộc tính màu của đối tượng ngôi sao: 1 thao tác, mép vẫn sạch.";};
-document.getElementById("recolorB").onclick=function(){
+$("z3").oninput=upd3;
+$("recolorV").onclick=function(){vColor="#d62828";recolored.v=true;tick("t4v");upd3();this.disabled=true;$("m3b").textContent="✔ Đã đổi màu đối tượng ngôi sao: 1 thao tác, mép vẫn sạch.";};
+$("recolorB").onclick=function(){
   if(!bSrc)return;var g=bSrc.getContext("2d"),d=g.getImageData(0,0,64,64),p=d.data,n=0;
   for(var i=0;i<p.length;i+=4){var dr=p[i]-245,dg=p[i+1]-197,db=p[i+2]-24;if(Math.sqrt(dr*dr+dg*dg+db*db)<70){p[i]=214;p[i+1]=40;p[i+2]=40;n++;}}
-  g.putImageData(d,0,0);recolored.b=true;upd3();
-  document.getElementById("m3a").textContent="Đã tô lại "+n+" pixel “đủ vàng”. Hãy phóng to để xem các pixel ở mép.";};
+  g.putImageData(d,0,0);recolored.b=true;tick("t4b");this.disabled=true;upd3();
+  $("m3a").textContent="Đã tô lại "+n+" pixel “đủ vàng”. Phóng to để xem các pixel ở mép.";};
 
 // ---------- Step 5: classification ----------
 var items=[
  {name:"Logo Đoàn trường in trên huy hiệu và băng rôn",ans:"v",why:"Logo cần in ở nhiều kích thước và hay chỉnh sửa → vector.",draw:function(g){g.fillStyle="#0f4c81";g.beginPath();g.arc(37,27,22,0,7);g.fill();g.fillStyle="#f5c518";g.beginPath();g.arc(37,27,8,0,7);g.fill();}},
  {name:"Ảnh chụp lễ khai giảng đăng lên trang web trường",ans:"b",why:"Ảnh chụp có hàng triệu màu chuyển sắc tự nhiên, không mô tả được bằng vài hình học → bitmap (JPG).",draw:function(g){var gr=g.createLinearGradient(0,0,74,54);gr.addColorStop(0,"#86c5f7");gr.addColorStop(.6,"#f6d68a");gr.addColorStop(1,"#4c8a3f");g.fillStyle=gr;g.fillRect(0,0,74,54);for(var i=0;i<60;i++){g.fillStyle="hsl("+(i*7)+",40%,"+(30+i%30)+"%)";g.fillRect((i*13)%74,30+(i*7)%22,3,3);}}},
- {name:"Biểu tượng (icon) cho ứng dụng thời khoá biểu, hiển thị trên nhiều loại màn hình",ans:"v",why:"Icon dạng phẳng, cần hiển thị sắc nét ở nhiều độ phân giải → vector.",draw:function(g){g.fillStyle="#2a7f62";g.fillRect(17,6,40,42);g.fillStyle="#fff";g.fillRect(22,16,30,4);g.fillRect(22,25,30,4);g.fillRect(22,34,20,4);}},
- {name:"Bức tranh màu nước em vẽ tay rồi scan để đưa vào áp phích",ans:"b",why:"Tranh scan là dữ liệu điểm ảnh với nét cọ, vệt màu loang → bitmap.",draw:function(g){for(var i=0;i<14;i++){g.fillStyle="hsla("+(190+i*12)+",70%,55%,.35)";g.beginPath();g.arc(10+i*4,20+Math.sin(i)*10,14,0,7);g.fill();}}}
+ {name:"Biểu tượng (icon) ứng dụng thời khoá biểu, hiển thị trên nhiều loại màn hình",ans:"v",why:"Icon dạng phẳng, cần hiển thị sắc nét ở nhiều độ phân giải → vector.",draw:function(g){g.fillStyle="#2a7f62";g.fillRect(17,6,40,42);g.fillStyle="#fff";g.fillRect(22,16,30,4);g.fillRect(22,25,30,4);g.fillRect(22,34,20,4);}},
+ {name:"Bức tranh màu nước vẽ tay rồi scan để đưa vào áp phích",ans:"b",why:"Tranh scan là dữ liệu điểm ảnh với nét cọ, vệt màu loang → bitmap.",draw:function(g){for(var i=0;i<14;i++){g.fillStyle="hsla("+(190+i*12)+",70%,55%,.35)";g.beginPath();g.arc(10+i*4,20+Math.sin(i)*10,14,0,7);g.fill();}}}
 ];
-var tb=document.getElementById("sortTable");
-items.forEach(function(it,i){var tr=document.createElement("tr");
-  tr.innerHTML='<td><canvas class="thumb" width="74" height="54"></canvas></td><td>'+it.name+'</td><td><select aria-label="Định dạng cho sản phẩm '+(i+1)+'"><option value="">– chọn –</option><option value="v">Ảnh vector</option><option value="b">Ảnh bitmap</option></select></td><td class="r"></td>';
-  tb.appendChild(tr);it.draw(tr.querySelector("canvas").getContext("2d"));it.row=tr;});
+var tb=$("sortTable");
+items.forEach(function(it,i){var card=document.createElement("div");card.className="item";it.sel="";
+  card.innerHTML='<div class="top"><canvas class="thumb" width="74" height="54" aria-hidden="true"></canvas><div class="name">'+it.name+'</div></div>'+
+   '<div class="seg" role="group" aria-label="Định dạng cho sản phẩm '+(i+1)+'"><button type="button" data-v="v" aria-pressed="false">Ảnh vector</button><button type="button" data-v="b" aria-pressed="false">Ảnh bitmap</button></div>'+
+   '<div class="r"></div>';
+  tb.appendChild(card);it.draw(card.querySelector("canvas").getContext("2d"));it.row=card;
+  card.querySelectorAll(".seg button").forEach(function(b){b.onclick=function(){
+    it.sel=b.dataset.v;card.querySelectorAll(".seg button").forEach(function(x){var on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on);});
+    card.classList.remove("ok","no");card.querySelector(".r").classList.remove("show");
+    if(items.every(function(x){return x.sel;}))tick("t5pick");};});
+});
 var sortFirst=null;
-document.getElementById("checkSort").onclick=function(){
-  var all=true,correct=0;items.forEach(function(it){var v=it.row.querySelector("select").value;if(!v)all=false;});
-  if(!all){document.getElementById("sortScore").textContent="Hãy chọn định dạng cho cả 4 sản phẩm.";document.getElementById("sortScore").className="res no";return;}
-  items.forEach(function(it){var v=it.row.querySelector("select").value,ok=v===it.ans,c=it.row.querySelector(".r");
-    if(ok)correct++;c.innerHTML='<span class="res '+(ok?"ok":"no")+'">'+(ok?"✔ Đúng. ":"✘ Chưa đúng. ")+'</span>'+(ok?it.why:"Gợi ý: sản phẩm có màu chuyển sắc tự nhiên hay là hình phẳng, cần co giãn?");});
+$("checkSort").onclick=function(){
+  var s=$("sortScore"),correct=0;
+  if(!items.every(function(it){return it.sel;})){s.textContent="Hãy chọn định dạng cho cả 4 sản phẩm.";s.className="res no";return;}
+  items.forEach(function(it){var ok=it.sel===it.ans,c=it.row.querySelector(".r");
+    if(ok)correct++;it.row.classList.remove("ok","no");it.row.classList.add(ok?"ok":"no");
+    c.classList.add("show");
+    c.innerHTML='<span class="res '+(ok?"ok":"no")+'">'+(ok?"✔ Đúng. ":"✘ Chưa đúng. ")+'</span>'+(ok?it.why:"Gợi ý: sản phẩm có màu chuyển sắc tự nhiên hay là hình phẳng, cần co giãn?");});
   if(sortFirst===null)sortFirst=correct;
-  var s=document.getElementById("sortScore");s.textContent="Đúng "+correct+"/4."+(correct<4?" Hãy sửa các dòng sai và kiểm tra lại.":" Tuyệt vời!");s.className="res "+(correct===4?"ok":"no");
-  if(correct===4)unlock(5);};
+  s.textContent="Đúng "+correct+"/4."+(correct<4?" Sửa các thẻ viền đỏ rồi kiểm tra lại.":" Tuyệt vời!");s.className="res "+(correct===4?"ok":"no");
+  if(correct===4){tick("t5check");unlock(5);}};
 
 // ---------- Step 6 ----------
 function total(){var t=(score.q1||0)+(score.q2||0)+(score.q3||0)+(sortFirst||0);return Math.round(t/7*100);}
 function buildSummary(){
   var m={png:"A – File PNG 64 px là đủ",svg:"B – File vector SVG",same:"C – Hai file như nhau"};
-  var el=document.getElementById("predCompare");
-  el.innerHTML='<div class="ic">🔍</div><div><b>Dự đoán ban đầu của em:</b> '+(m[prediction]||"chưa chọn")+'. '+
-   (prediction==="svg"?"Thí nghiệm đã <b>khẳng định</b> dự đoán của em. Em còn biết thêm lí do về dung lượng và chỉnh sửa.":"Thí nghiệm cho thấy điều ngược lại: file bitmap 64 px bị vỡ khi in lớn. <b>Điều gì đã làm em thay đổi suy nghĩ?</b> Hãy ghi vào ô bên dưới.")+'</div>';
-  document.getElementById("finalScore").textContent=total()+" / 100";
+  var el=$("predCompare");
+  el.innerHTML='<div class="ic" aria-hidden="true">🔍</div><p><b>Dự đoán ban đầu của em:</b> '+(m[prediction]||"chưa chọn")+'. '+
+   (prediction==="svg"?"Thí nghiệm đã <b>khẳng định</b> dự đoán của em. Em còn biết thêm lí do về dung lượng và chỉnh sửa.":"Thí nghiệm cho thấy điều ngược lại: file bitmap 64 px bị vỡ khi in lớn. <b>Điều gì đã làm em thay đổi suy nghĩ?</b> Hãy ghi vào ô bên dưới.")+'</p>';
+  $("finalScore").innerHTML=total()+" <small>/ 100</small>";
 }
-document.getElementById("showModel").onclick=function(){document.getElementById("model").classList.add("show");};
-document.getElementById("finish").onclick=function(){
+$("showModel").onclick=function(){$("model").classList.add("show");};
+$("finish").onclick=function(){
   var p=total();
   if(API){API.LMSSetValue("cmi.core.score.raw",p);API.LMSSetValue("cmi.core.score.min",0);API.LMSSetValue("cmi.core.score.max",100);
     API.LMSSetValue("cmi.core.lesson_status",p>=50?"passed":"failed");
-    var txt=document.getElementById("explain").value.slice(0,250);if(txt)API.LMSSetValue("cmi.comments",txt);
-    API.LMSCommit("");document.getElementById("sent").textContent="✔ Đã gửi điểm "+p+"/100 về hệ thống học tập.";}
-  else{document.getElementById("sent").textContent="✔ Em đã hoàn thành bài học với "+p+"/100 điểm.";}
+    var txt=$("explain").value.slice(0,250);if(txt)API.LMSSetValue("cmi.comments",txt);
+    API.LMSCommit("");$("sent").textContent="✔ Đã gửi điểm "+p+"/100 về hệ thống học tập.";}
+  else{$("sent").textContent="✔ Em đã hoàn thành bài học với "+p+"/100 điểm.";}
 };
 window.addEventListener("beforeunload",function(){if(API)API.LMSFinish("");});
 
